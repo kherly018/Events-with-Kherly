@@ -134,7 +134,7 @@ const defaultMottos = {
     party: 'Let\'s Celebrate Together'
 };
 
-// Timetable Templates (in hours)
+// Timetable Templates
 const timetableTemplates = {
     wedding: {
         daytime: [
@@ -211,17 +211,17 @@ const timetableTemplates = {
 // Tanzania Market Pricing
 const tanzaniaMarketPrices = {
     decorations: {
-        basic: 50000,      // TZS per item
+        basic: 50000,
         moderate: 150000,
         premium: 350000
     },
     catering: {
-        basic: 5000,       // TZS per person
+        basic: 5000,
         moderate: 15000,
         premium: 35000
     },
     venue: {
-        outdoor: 200000,   // TZS
+        outdoor: 200000,
         indoor: 300000
     },
     entertainment: {
@@ -233,7 +233,6 @@ const tanzaniaMarketPrices = {
 
 // Page Navigation
 function goToPage(pageNum) {
-    // Validate page 2
     if (pageNum === 3) {
         const type = document.getElementById('eventType').value;
         const mode = document.querySelector('input[name="eventMode"]:checked')?.value;
@@ -255,7 +254,6 @@ function goToPage(pageNum) {
         updateColorSuggestions();
     }
 
-    // Validate page 3
     if (pageNum === 4) {
         const style = document.getElementById('designStyle').value;
         const budget = document.getElementById('eventBudget').value;
@@ -276,22 +274,19 @@ function goToPage(pageNum) {
         generateTimetable();
     }
 
-    // Hide all pages
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    // Show selected page
-    document.getElementById(`page${pageNum}`).classList.add('active');
+    if (pageNum === 5) {
+        generateSummary();
+    }
 
-    // Scroll to top
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(`page${pageNum}`).classList.add('active');
     window.scrollTo(0, 0);
 }
 
-// Update Event Selection
 function updateEventSelection() {
-    const type = document.getElementById('eventType').value;
     updateColorSuggestions();
 }
 
-// Update Color Suggestions
 function updateColorSuggestions() {
     const type = eventData.eventType || document.getElementById('eventType').value;
     const timeOfDay = eventData.timeOfDay || document.querySelector('input[name="timeOfDay"]:checked')?.value;
@@ -301,7 +296,6 @@ function updateColorSuggestions() {
     const suggestions = colorSuggestions[type] && colorSuggestions[type][timeOfDay];
     if (!suggestions) return;
 
-    // Update Primary Color
     const primaryContainer = document.getElementById('primaryColorSuggestions');
     primaryContainer.innerHTML = '';
     suggestions.primary.forEach(color => {
@@ -316,7 +310,6 @@ function updateColorSuggestions() {
         primaryContainer.appendChild(box);
     });
 
-    // Update Secondary Color
     const secondaryContainer = document.getElementById('secondaryColorSuggestions');
     secondaryContainer.innerHTML = '';
     suggestions.secondary.forEach(color => {
@@ -331,7 +324,6 @@ function updateColorSuggestions() {
         secondaryContainer.appendChild(box);
     });
 
-    // Set default colors
     if (document.getElementById('primaryColor').value === '#667eea') {
         document.getElementById('primaryColor').value = suggestions.primary[0];
     }
@@ -342,13 +334,11 @@ function updateColorSuggestions() {
     updateDecorationSuggestions();
 }
 
-// Generate Theme
 function generateTheme() {
     updateDecorationSuggestions();
     goToPage(4);
 }
 
-// Update Decoration Suggestions
 function updateDecorationSuggestions() {
     const type = eventData.eventType;
     const mode = eventData.eventMode;
@@ -374,7 +364,6 @@ function updateDecorationSuggestions() {
     eventData.decorations = decorations;
 }
 
-// Generate Timetable
 function generateTimetable() {
     const type = eventData.eventType;
     const timeOfDay = eventData.timeOfDay;
@@ -383,11 +372,9 @@ function generateTimetable() {
     if (!template) return;
 
     eventData.timetable = JSON.parse(JSON.stringify(template));
-
     renderTimetable();
 }
 
-// Render Timetable
 function renderTimetable() {
     const container = document.getElementById('timetableContainer');
     
@@ -411,7 +398,6 @@ function renderTimetable() {
     container.innerHTML = html;
 }
 
-// Add Custom Activity
 function addCustomActivity() {
     const time = document.getElementById('customActivityTime').value;
     const name = document.getElementById('customActivityName').value;
@@ -428,7 +414,6 @@ function addCustomActivity() {
         duration: parseInt(duration)
     });
 
-    // Sort by time
     eventData.timetable.sort((a, b) => a.time.localeCompare(b.time));
 
     document.getElementById('customActivityTime').value = '';
@@ -438,13 +423,11 @@ function addCustomActivity() {
     renderTimetable();
 }
 
-// Remove Activity
 function removeActivity(index) {
     eventData.timetable.splice(index, 1);
     renderTimetable();
 }
 
-// Generate Summary
 function generateSummary() {
     const date = new Date(eventData.eventDate);
     const formattedDate = date.toLocaleDateString('en-US', { 
@@ -548,22 +531,11 @@ function generateSummary() {
     document.getElementById('summaryContent').innerHTML = summaryHTML;
 }
 
-// Page 5 initialization
-document.addEventListener('DOMContentLoaded', () => {
-    // Initialize color picker with default colors
-    document.getElementById('primaryColor').value = eventData.primaryColor;
-    document.getElementById('secondaryColor').value = eventData.secondaryColor;
-});
-
-// Capitalize First Letter
 function capitalizeFirst(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-// Download Summary as PDF-like text
 function downloadSummary() {
-    generateSummary();
-    
     const date = new Date(eventData.eventDate);
     const formattedDate = date.toLocaleDateString('en-US', { 
         weekday: 'long', 
@@ -608,7 +580,6 @@ Planned with Kherly Events Planning System
     downloadFile(content, 'event-summary.txt');
 }
 
-// Download Timetable
 function downloadTimetable() {
     let content = `
 TIMETABLE FOR ${capitalizeFirst(eventData.eventType).toUpperCase()}
@@ -630,7 +601,6 @@ Planned with Kherly Events Planning System
     downloadFile(content, 'event-timetable.txt');
 }
 
-// Download File Helper
 function downloadFile(content, filename) {
     const element = document.createElement('a');
     element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
@@ -641,7 +611,6 @@ function downloadFile(content, filename) {
     document.body.removeChild(element);
 }
 
-// Show Exit Modal
 function showExitModal() {
     const isFuneral = eventData.eventType === 'funeral';
     
@@ -652,88 +621,61 @@ function showExitModal() {
     }
 }
 
-// Show Celebration Modal
 function showCelebrationModal() {
     const modal = document.getElementById('exitModal');
     const modalContent = document.getElementById('modalContent');
 
     modalContent.innerHTML = `
+        <div class="modal-emoji-background">😊</div>
         <div class="modal-overlay"></div>
         <div class="modal-text">
-            <div class="modal-title">🎉 Your Choice, Your Event! 🎉</div>
-            <div class="modal-emoji">🐧👑</div>
+            <div class="modal-title">Your Choice, Your Event!</div>
+            <div class="modal-emoji-large">👍</div>
             <div class="modal-message">
-                Planning your event with us is the best choice you made!
+                Planning your event with us is your best choice you made!
             </div>
             <button class="modal-close-btn" onclick="closeExitModal()">Back to Home</button>
         </div>
     `;
 
-    // Set background with gradient and penguins/king julien theme
-    modalContent.style.backgroundImage = 'linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8)), url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 800%22%3E%3Crect width=%221200%22 height=%22800%22 fill=%22%23f0f0f0%22/%3E%3C/svg%3E")';
+    modalContent.style.backgroundImage = 'linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8))';
     modalContent.style.backgroundSize = 'cover';
 
     modal.classList.add('show');
 }
 
-// Show Funeral Modal
 function showFuneralModal() {
     const modal = document.getElementById('exitModal');
     const modalContent = document.getElementById('modalContent');
 
     modalContent.innerHTML = `
+        <div class="candle candle-1">🕯️</div>
+        <div class="candle candle-2">🕯️</div>
+        <div class="candle candle-3">🕯️</div>
+        <div class="candle candle-4">🕯️</div>
+        <div class="candle candle-5">🕯️</div>
         <div class="modal-overlay" style="background: rgba(0, 0, 0, 0.8);"></div>
         <div class="modal-text">
-            <div class="modal-title">🕯️ In Loving Memory 🕯️</div>
-            <div class="modal-emoji">🕯️</div>
+            <div class="modal-title">In Loving Memory</div>
             <div class="modal-message">
                 Thank you for planning with us.
-                <br><br>
-                We honor the memory of your loved one.
             </div>
             <button class="modal-close-btn" onclick="closeExitModal()" style="background: #333; color: white;">Back to Home</button>
         </div>
     `;
 
-    // Set dark background with candles
-    modalContent.style.backgroundImage = 'radial-gradient(circle, rgba(255, 215, 0, 0.3), rgba(0, 0, 0, 0.9))';
     modalContent.style.backgroundColor = '#1a1a1a';
+    modalContent.style.backgroundImage = 'radial-gradient(circle, rgba(255, 215, 0, 0.1), rgba(0, 0, 0, 0.95))';
 
     modal.classList.add('show');
 }
 
-// Close Exit Modal
 function closeExitModal() {
     document.getElementById('exitModal').classList.remove('show');
     goToPage(1);
-    // Reset form
-    document.querySelector('form')?.reset();
 }
 
-// Monitor page 5 when user visits it
-const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-        if (mutation.target.id === 'page5' && mutation.target.classList.contains('active')) {
-            generateSummary();
-        }
-    });
-});
-
-observer.observe(document.getElementById('page5') || document.body, { 
-    attributes: true, 
-    subtree: true 
-});
-
-// Initialize when page 5 is shown
 document.addEventListener('DOMContentLoaded', () => {
-    const page5 = document.getElementById('page5');
-    const originalClassList = page5.classList;
-    
-    const originalAdd = originalClassList.add;
-    originalClassList.add = function(...args) {
-        originalAdd.apply(this, args);
-        if (args.includes('active')) {
-            generateSummary();
-        }
-    };
+    document.getElementById('primaryColor').value = eventData.primaryColor;
+    document.getElementById('secondaryColor').value = eventData.secondaryColor;
 });

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Planning System - Kherly</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Page 1: Landing Page -->
+    <div id="page1" class="page active">
+        <div class="landing-container">
+            <div class="background-animation">
+                <!-- Tom and Jerry Animation -->
+                <div class="animation-scene" id="scene">
+                    <div class="tom"></div>
+                    <div class="jerry"></div>
+                </div>
+            </div>
+            <div class="landing-content">
+                <h1>Welcome to Event Planning System</h1>
+                <p>Plan Your Perfect Event with Kherly</p>
+                <button class="btn btn-primary" onclick="goToPage(2)">Start Planning</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 2: Event Details -->
+    <div id="page2" class="page">
+        <div class="page-header">
+            <h2>Event Details</h2>
+            <p>Step 1: Tell us about your event</p>
+        </div>
+        <div class="form-container">
+            <div class="form-group">
+                <label>Event Type *</label>
+                <select id="eventType" onchange="updateEventSelection()">
+                    <option value="">Select Event Type</option>
+                    <option value="wedding">Wedding</option>
+                    <option value="birthday">Birthday</option>
+                    <option value="funeral">Funeral</option>
+                    <option value="party">Party</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Mode of Event *</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="eventMode" value="outdoor"> Outdoor</label>
+                    <label><input type="radio" name="eventMode" value="indoor"> Indoor</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Time of Day *</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="timeOfDay" value="daytime"> Daytime</label>
+                    <label><input type="radio" name="timeOfDay" value="night"> Night</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Date of Event *</label>
+                <input type="date" id="eventDate" required>
+            </div>
+
+            <div class="form-group">
+                <label>Duration of Event (hours) *</label>
+                <input type="number" id="eventDuration" min="1" max="24" placeholder="Enter duration in hours" required>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="goToPage(1)">Back</button>
+                <button class="btn btn-primary" onclick="goToPage(3)">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 3: Theme & Design -->
+    <div id="page3" class="page">
+        <div class="page-header">
+            <h2>Theme & Design</h2>
+            <p>Step 2: Customize your event theme</p>
+        </div>
+        <div class="form-container">
+            <div class="form-group">
+                <label>Primary Color</label>
+                <div class="color-suggestions" id="primaryColorSuggestions"></div>
+                <input type="color" id="primaryColor">
+            </div>
+
+            <div class="form-group">
+                <label>Secondary Color</label>
+                <div class="color-suggestions" id="secondaryColorSuggestions"></div>
+                <input type="color" id="secondaryColor">
+            </div>
+
+            <div class="form-group">
+                <label>Design Style *</label>
+                <select id="designStyle">
+                    <option value="">Select Design Style</option>
+                    <option value="modern">Modern</option>
+                    <option value="traditional">Traditional</option>
+                    <option value="rustic">Rustic</option>
+                    <option value="elegant">Elegant</option>
+                    <option value="casual">Casual</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Decoration Suggestions</label>
+                <div id="decorationSuggestions" class="suggestions-box"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Event Motto/Theme Name</label>
+                <input type="text" id="eventMotto" placeholder="Enter your motto or leave blank for suggestion">
+            </div>
+
+            <div class="form-group">
+                <label>Budget (TZS) *</label>
+                <input type="number" id="eventBudget" placeholder="Enter your budget in Tanzanian Shillings" required>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="goToPage(2)">Back</button>
+                <button class="btn btn-primary" onclick="generateTheme()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 4: Timetable -->
+    <div id="page4" class="page">
+        <div class="page-header">
+            <h2>Event Timetable</h2>
+            <p>Step 3: Plan your event schedule</p>
+        </div>
+        <div class="form-container">
+            <div id="timetableContainer" class="timetable-container"></div>
+            
+            <div class="form-group">
+                <label>Add Custom Activity</label>
+                <div class="custom-activity-form">
+                    <input type="time" id="customActivityTime" placeholder="Time">
+                    <input type="text" id="customActivityName" placeholder="Activity Name">
+                    <input type="number" id="customActivityDuration" placeholder="Duration (mins)" min="5" max="480">
+                    <button class="btn btn-small" onclick="addCustomActivity()">Add Activity</button>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="goToPage(3)">Back</button>
+                <button class="btn btn-primary" onclick="goToPage(5)">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 5: Summary -->
+    <div id="page5" class="page">
+        <div class="page-header">
+            <h2>Event Summary</h2>
+            <p>Step 4: Review your event plan</p>
+        </div>
+        <div class="form-container">
+            <div id="summaryContent" class="summary-content"></div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="goToPage(4)">Back</button>
+                <button class="btn btn-primary" onclick="downloadSummary()">Download Summary</button>
+                <button class="btn btn-info" onclick="downloadTimetable()">Download Timetable</button>
+                <button class="btn btn-danger" onclick="showExitModal()">Exit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exit Modal -->
+    <div id="exitModal" class="modal">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
